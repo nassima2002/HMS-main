@@ -1,0 +1,197 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="warning"/>
+    <property name="fileExtensions" value="java, properties, xml"/>
+
+    <!-- Supprime les avertissements Checkstyle avec des annotations -->
+    <module name="SuppressWarningsFilter"/>
+
+    <!-- Vérifications au niveau du fichier (en dehors de TreeWalker) -->
+
+    <!-- Longueur maximale des lignes -->
+    <module name="LineLength">
+        <property name="max" value="120"/>
+        <property name="ignorePattern" value="^package.*|^import.*|a href|href|http://|https://|ftp://"/>
+    </module>
+
+    <!-- Vérification des fichiers avec des tabulations -->
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+    </module>
+
+    <!-- TreeWalker : vérifications basées sur l'arbre syntaxique Java -->
+    <module name="TreeWalker">
+        <!-- Permet l'utilisation de @SuppressWarnings pour ignorer certaines règles -->
+        <module name="SuppressWarningsHolder"/>
+
+        <!-- ===== CONVENTIONS DE NOMMAGE ===== -->
+
+        <!-- Noms de constantes (static final) -->
+        <module name="ConstantName">
+            <property name="format" value="^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+        </module>
+
+        <!-- Noms de variables locales finales -->
+        <module name="LocalFinalVariableName"/>
+
+        <!-- Noms de variables locales -->
+        <module name="LocalVariableName"/>
+
+        <!-- Noms de membres de classe -->
+        <module name="MemberName"/>
+
+        <!-- Noms de méthodes -->
+        <module name="MethodName"/>
+
+        <!-- Noms de packages -->
+        <module name="PackageName">
+            <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+        </module>
+
+        <!-- Noms de paramètres -->
+        <module name="ParameterName"/>
+
+        <!-- Noms de types (classes, interfaces, enums) -->
+        <module name="TypeName"/>
+
+        <!-- ===== IMPORTS ===== -->
+
+        <!-- Éviter les imports avec * -->
+        <module name="AvoidStarImport"/>
+
+        <!-- Éviter les imports statiques inutiles -->
+        <module name="UnusedImports"/>
+
+        <!-- Éviter les imports redondants -->
+        <module name="RedundantImport"/>
+
+        <!-- ===== TAILLE ET COMPLEXITÉ ===== -->
+
+        <!-- Longueur maximale des méthodes -->
+        <module name="MethodLength">
+            <property name="max" value="150"/>
+            <property name="tokens" value="METHOD_DEF"/>
+        </module>
+
+        <!-- Nombre maximum de paramètres -->
+        <module name="ParameterNumber">
+            <property name="max" value="7"/>
+        </module>
+
+        <!-- ===== ESPACES BLANCS ===== -->
+
+        <!-- Espaces autour des opérateurs génériques -->
+        <module name="GenericWhitespace"/>
+
+        <!-- Pas d'espace après certains tokens -->
+        <module name="NoWhitespaceAfter">
+            <property name="tokens" value="AT, INC, DEC, UNARY_MINUS, UNARY_PLUS, BNOT, LNOT, DOT, ARRAY_DECLARATOR, INDEX_OP"/>
+        </module>
+
+        <!-- Pas d'espace avant certains tokens -->
+        <module name="NoWhitespaceBefore">
+            <property name="tokens" value="COMMA, SEMI, POST_INC, POST_DEC, DOT, ELLIPSIS, METHOD_REF"/>
+        </module>
+
+        <!-- Espaces autour des opérateurs -->
+        <module name="WhitespaceAround">
+            <property name="allowEmptyConstructors" value="true"/>
+            <property name="allowEmptyMethods" value="true"/>
+            <property name="allowEmptyTypes" value="true"/>
+            <property name="allowEmptyLoops" value="true"/>
+        </module>
+
+        <!-- Parenthèse sur une nouvelle ligne -->
+        <module name="MethodParamPad"/>
+
+        <!-- ===== MODIFICATEURS ===== -->
+
+        <!-- Ordre des modificateurs -->
+        <module name="ModifierOrder"/>
+
+        <!-- Modificateurs redondants -->
+        <module name="RedundantModifier"/>
+
+        <!-- ===== BLOCS DE CODE ===== -->
+
+        <!-- Éviter les blocs vides -->
+        <module name="EmptyBlock">
+            <property name="option" value="TEXT"/>
+            <property name="tokens" value="LITERAL_TRY, LITERAL_FINALLY, LITERAL_IF, LITERAL_ELSE, LITERAL_SWITCH"/>
+        </module>
+
+        <!-- Besoin d'accolades pour if, else, for, do, while -->
+        <module name="NeedBraces"/>
+
+        <!-- Position des accolades -->
+        <module name="LeftCurly"/>
+        <module name="RightCurly"/>
+
+        <!-- ===== DESIGN ===== -->
+
+        <!-- Éviter les variables cachées -->
+        <module name="HiddenField">
+            <property name="ignoreConstructorParameter" value="true"/>
+            <property name="ignoreSetter" value="true"/>
+        </module>
+
+        <!-- Classe utilitaire doit avoir un constructeur privé -->
+        <module name="HideUtilityClassConstructor"/>
+
+        <!-- ===== DIVERS ===== -->
+
+        <!-- Indentation -->
+        <module name="Indentation">
+            <property name="basicOffset" value="4"/>
+            <property name="braceAdjustment" value="0"/>
+            <property name="caseIndent" value="4"/>
+            <property name="throwsIndent" value="4"/>
+            <property name="lineWrappingIndentation" value="4"/>
+            <property name="arrayInitIndent" value="4"/>
+        </module>
+
+        <!-- Un statement par ligne -->
+        <module name="OneStatementPerLine"/>
+
+        <!-- Simplification des expressions booléennes -->
+        <module name="SimplifyBooleanExpression"/>
+
+        <!-- Simplification du retour booléen -->
+        <module name="SimplifyBooleanReturn"/>
+
+        <!-- Vérification de l'égalité de String -->
+        <module name="StringLiteralEquality"/>
+
+        <!-- Éviter les assignations imbriquées -->
+        <module name="InnerAssignment"/>
+
+        <!-- Position de la déclaration des variables -->
+        <module name="VariableDeclarationUsageDistance">
+            <property name="allowedDistance" value="3"/>
+        </module>
+
+        <!-- Package dans le bon ordre -->
+        <module name="PackageDeclaration"/>
+
+        <!-- Un type de niveau supérieur par fichier -->
+        <module name="OuterTypeNumber"/>
+
+        <!-- Javadoc pour les méthodes publiques -->
+        <module name="MissingJavadocMethod">
+            <property name="scope" value="public"/>
+            <property name="allowMissingPropertyJavadoc" value="true"/>
+        </module>
+
+        <!-- Javadoc pour les types publics -->
+        <module name="MissingJavadocType">
+            <property name="scope" value="public"/>
+        </module>
+
+    </module>
+
+</module>

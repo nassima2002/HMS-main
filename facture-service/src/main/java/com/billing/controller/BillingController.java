@@ -42,12 +42,35 @@ public class BillingController {
     @GetMapping("/statistics")
     public ResponseEntity<BillingStatisticsDTO> getStatistics() {
         try {
-            log.info("📊 Requête GET /api/billings/statistics");
+            log.info("📊 ====== DÉBUT STATISTIQUES ======");
+
             BillingStatisticsDTO stats = statisticsService.getStatistics();
-            log.info("✅ Statistiques facturation retournées avec succès");
+
+            // ✅ Logs détaillés pour déboguer
+            log.info("📊 Total Invoices: {}", stats.getTotalInvoices());
+            log.info("💰 Total Revenue: {}", stats.getTotalRevenue());
+            log.info("💵 Revenue This Month: {}", stats.getRevenueThisMonth());
+            log.info("💵 Revenue This Week: {}", stats.getRevenueThisWeek());
+            log.info("💵 Revenue Today: {}", stats.getRevenueToday());
+            log.info("✅ Paid: {}", stats.getPaidInvoices());
+            log.info("❌ Unpaid: {}", stats.getUnpaidInvoices());
+            log.info("⚠️ Partially Paid: {}", stats.getPartiallyPaidInvoices());
+            log.info("🚫 Cancelled: {}", stats.getCancelledInvoices());
+            log.info("📊 Payment Rate: {}%", stats.getPaymentRate());
+            log.info("📈 Growth Rate: {}%", stats.getGrowthRate());
+            log.info("💳 Payment Modes: {}", stats.getInvoicesByPaymentMode());
+            log.info("💰 Revenue by Mode: {}", stats.getRevenueByPaymentMode());
+
+            log.info("✅ ====== STATISTIQUES ENVOYÉES ======");
+
             return ResponseEntity.ok(stats);
+
         } catch (Exception e) {
-            log.error("❌ Erreur endpoint statistics", e);
+            log.error("❌ ====== ERREUR STATISTIQUES ======", e);
+            log.error("Type: {}", e.getClass().getName());
+            log.error("Message: {}", e.getMessage());
+
+            // ✅ Retourner un objet vide avec valeurs par défaut
             return ResponseEntity.ok(BillingStatisticsDTO.builder().build());
         }
     }
@@ -200,20 +223,5 @@ public class BillingController {
         }
     }
 
-    /**
-     * GET /api/billings/statistics - Statistiques des factures
-     */
-    @GetMapping("/statistics")
-    public ResponseEntity<Map<String, Object>> getBillingStatistics() {
-        log.info("🔵 GET /api/billings/statistics - Récupération des statistiques");
-
-        try {
-            Map<String, Object> stats = billingService.getStatistics();
-            log.info("✅ Statistiques calculées avec succès");
-            return ResponseEntity.ok(stats);
-        } catch (Exception e) {
-            log.error("❌ Erreur lors du calcul des statistiques", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
+    // <-- Ajouter cette accolade pour fermer la classe
 }

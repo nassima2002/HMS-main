@@ -2,6 +2,7 @@ package com.doctors.service;
 
 import com.doctors.dto.DoctorStatisticsDTO;
 import com.doctors.entity.Doctor;
+import com.doctors.enums.Gender;
 import com.doctors.repository.DoctorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -9,8 +10,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
-import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,9 +39,9 @@ public class DoctorStatisticsService {
         // Âge moyen
         Integer averageAge = calculateAverageAge();
 
-        // Répartition par genre
-        Long maleCount = doctorRepository.countByGender(Doctor.Gender.MALE);
-        Long femaleCount = doctorRepository.countByGender(Doctor.Gender.FEMALE);
+        // Répartition par genre (CORRECTION ICI)
+        Long maleCount = doctorRepository.countByGender(Gender.MALE);
+        Long femaleCount = doctorRepository.countByGender(Gender.FEMALE);
 
         return DoctorStatisticsDTO.builder()
                 .totalDoctors(totalDoctors)

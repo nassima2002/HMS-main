@@ -1635,16 +1635,16 @@ export default function MediConnectDashboard() {
             {
                 title: "RDV Aujourd'hui",
                 value: appointmentStatistics?.todayAppointments ?? 0,
-                trend: appointmentStatistics?.waitingCount
+                trend: appointmentStatistics?.newThisMonth
                     ? `${appointmentStatistics.waitingCount} en attente`
-                    : "Chargement...",
+                    : `${appointmentStatistics?.todayAppointments ?? 0} total`,
                 icon: Calendar,
                 gradient: "from-purple-500 to-purple-600",
                 IconComponent: Calendar,
                 trendIcon: Clock
             },
             {
-                title: "Revenus du Mois",
+                title: "Facture du Mois",
                 value: billingStatistics?.revenueThisMonth
                     ? `${(billingStatistics.revenueThisMonth / 1000).toFixed(1)}K`
                     : "0K",
@@ -1796,61 +1796,7 @@ export default function MediConnectDashboard() {
                         {/* =========================
                     FACTURATION
                 ========================= */}
-                        {billingStatistics && (
-                            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-                                <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
-                                    <DollarSign className="w-5 h-5 mr-2 text-green-600" />
-                                    Aperçu Facturation
-                                </h3>
 
-                                {/* Total payé / impayé */}
-                                <div className="grid grid-cols-2 gap-4 mb-4">
-                                    <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                                        <p className="text-sm text-gray-600 mb-1">Total Payé</p>
-                                        <p className="text-2xl font-bold text-green-600">
-                                            {billingStatistics.totalPaid?.toFixed(2) ?? '0.00'} MAD
-                                        </p>
-                                        <p className="text-xs text-green-700 mt-1">
-                                            {billingStatistics.paidInvoices ?? 0} factures
-                                        </p>
-                                    </div>
-
-                                    <div className="p-4 bg-red-50 rounded-lg border border-red-200">
-                                        <p className="text-sm text-gray-600 mb-1">Total Impayé</p>
-                                        <p className="text-2xl font-bold text-red-600">
-                                            {billingStatistics.totalUnpaid?.toFixed(2) ?? '0.00'} MAD
-                                        </p>
-                                        <p className="text-xs text-red-700 mt-1">
-                                            {billingStatistics.unpaidInvoices ?? 0} factures
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Revenus période */}
-                                <div className="grid grid-cols-3 gap-3">
-                                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-lg text-center">
-                                        <p className="text-xs text-gray-600 mb-1">Aujourd'hui</p>
-                                        <p className="text-lg font-bold text-blue-700">
-                                            {billingStatistics.revenueToday?.toFixed(0) ?? '0'} MAD
-                                        </p>
-                                    </div>
-
-                                    <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg text-center">
-                                        <p className="text-xs text-gray-600 mb-1">Cette Semaine</p>
-                                        <p className="text-lg font-bold text-purple-700">
-                                            {billingStatistics.revenueThisWeek?.toFixed(0) ?? '0'} MAD
-                                        </p>
-                                    </div>
-
-                                    <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-3 rounded-lg text-center">
-                                        <p className="text-xs text-gray-600 mb-1">Ce Mois</p>
-                                        <p className="text-lg font-bold text-orange-700">
-                                            {billingStatistics.revenueThisMonth?.toFixed(0) ?? '0'} MAD
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
                     </div>
                 </div>
 
@@ -1884,22 +1830,9 @@ export default function MediConnectDashboard() {
                                     <span className="font-bold text-green-700">{patientStatistics.newThisWeek ?? 0}</span>
                                 </div>
 
-                                <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
-                                    <span className="text-sm text-gray-600">Âge Moyen</span>
-                                    <span className="font-bold text-purple-700">{patientStatistics.averageAge ?? 0} ans</span>
-                                </div>
 
-                                {/* Hommes/Femmes */}
-                                <div className="grid grid-cols-2 gap-3 mt-3">
-                                    <div className="p-3 bg-blue-100 rounded-lg text-center">
-                                        <p className="text-xs text-gray-600">Hommes</p>
-                                        <p className="text-xl font-bold text-blue-700">{patientStatistics.maleCount ?? 0}</p>
-                                    </div>
-                                    <div className="p-3 bg-pink-100 rounded-lg text-center">
-                                        <p className="text-xs text-gray-600">Femmes</p>
-                                        <p className="text-xl font-bold text-pink-700">{patientStatistics.femaleCount ?? 0}</p>
-                                    </div>
-                                </div>
+
+
                             </div>
                         </div>
                     )}

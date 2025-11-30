@@ -2,6 +2,5 @@ package com.doctors.enums;
 
 public enum Gender {
     MALE,
-    FEMALE,
-
+    FEMALE  // ← PAS de virgule ici
 }

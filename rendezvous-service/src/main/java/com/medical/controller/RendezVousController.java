@@ -4,6 +4,7 @@ import com.medical.entity.RendezVous;
 import com.medical.service.RendezVousService;
 import com.medical.dto.AppointmentStatisticsDTO;
 import com.medical.service.AppointmentStatisticsService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,15 +21,18 @@ import java.util.Map;
         allowCredentials = "true",
         maxAge = 3600
 )
+@Slf4j  // ✅ Ajout de Lombok pour les logs
 public class RendezVousController {
 
     private final RendezVousService service;
-
-    public RendezVousController(RendezVousService service) {
-        this.service = service;
-    }
-
     private final AppointmentStatisticsService statisticsService;
+
+    // ✅ INJECTION CORRECTE - Une seule déclaration
+    public RendezVousController(RendezVousService service,
+                                AppointmentStatisticsService statisticsService) {
+        this.service = service;
+        this.statisticsService = statisticsService;
+    }
 
     @GetMapping("/statistics")
     public ResponseEntity<AppointmentStatisticsDTO> getStatistics() {
@@ -49,177 +53,136 @@ public class RendezVousController {
             @PathVariable Long patientId,
             @PathVariable Long medecinId) {
 
-        System.out.println("🔵 GET /api/rendezvous/patient/" + patientId + "/medecin/" + medecinId);
-        System.out.println("🔍 Recherche rendez-vous pour:");
-        System.out.println("   👤 Patient ID: " + patientId);
-        System.out.println("   👨‍⚕️ Médecin ID: " + medecinId);
+        log.info("🔵 GET /api/rendezvous/patient/{}/medecin/{}", patientId, medecinId);
 
         try {
             List<RendezVous> result = service.getByPatientAndMedecin(patientId, medecinId);
-            System.out.println("📊 Rendez-vous trouvés: " + result.size());
+            log.info("📊 Rendez-vous trouvés: {}", result.size());
 
             if (result.isEmpty()) {
-                System.out.println("⚠️ AUCUN rendez-vous trouvé pour patient " + patientId + " et médecin " + medecinId);
-            } else {
-                System.out.println("✅ Rendez-vous trouvés:");
-                result.forEach(rdv ->
-                        System.out.println("  📅 RDV #" + rdv.getIdRendezVous() +
-                                " | Patient: " + rdv.getIdPatient() +
-                                " | Médecin: " + rdv.getIdMedecin() +
-                                " | Date: " + rdv.getDateRendezVous() +
-                                " | Heure: " + rdv.getHeureRdv() +
-                                " | Statut: " + rdv.getStatus())
-                );
+                log.warn("⚠️ AUCUN rendez-vous trouvé pour patient {} et médecin {}", patientId, medecinId);
             }
 
             return ResponseEntity.ok(result);
 
         } catch (Exception e) {
-            System.err.println("❌ ERREUR getByPatientAndMedecin: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ ERREUR getByPatientAndMedecin", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
     @GetMapping
     public ResponseEntity<List<RendezVous>> getAll() {
-        System.out.println("🔵 GET /api/rendezvous");
+        log.info("🔵 GET /api/rendezvous");
         try {
             List<RendezVous> result = service.getAll();
-            System.out.println("📊 Total rendez-vous: " + result.size());
+            log.info("📊 Total rendez-vous: {}", result.size());
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            System.err.println("❌ Erreur getAll: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur getAll", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     @GetMapping("/patient/{patientId}")
     public ResponseEntity<List<RendezVous>> getByPatient(@PathVariable Long patientId) {
-        System.out.println("🔵 GET /api/rendezvous/patient/" + patientId);
+        log.info("🔵 GET /api/rendezvous/patient/{}", patientId);
         try {
             List<RendezVous> result = service.getByPatient(patientId);
-            System.out.println("📊 Rendez-vous trouvés: " + result.size());
+            log.info("📊 Rendez-vous trouvés: {}", result.size());
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            System.err.println("❌ Erreur getByPatient: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur getByPatient", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RendezVous> getById(@PathVariable Long id) {
-        System.out.println("🔵 GET /api/rendezvous/" + id);
+        log.info("🔵 GET /api/rendezvous/{}", id);
         try {
             RendezVous result = service.getById(id)
                     .orElseThrow(() -> new RuntimeException("Rendez-vous non trouvé"));
             return ResponseEntity.ok(result);
         } catch (RuntimeException e) {
-            System.err.println("❌ Rendez-vous non trouvé: " + id);
+            log.error("❌ Rendez-vous non trouvé: {}", id);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
-            System.err.println("❌ Erreur getById: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur getById", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     @PostMapping
     public ResponseEntity<RendezVous> create(@RequestBody RendezVous rdv) {
-        System.out.println("🔵 POST /api/rendezvous");
-        System.out.println("   Patient ID: " + rdv.getIdPatient());
-        System.out.println("   Médecin ID: " + rdv.getIdMedecin());
-        System.out.println("   Date: " + rdv.getDateRendezVous());
-        System.out.println("   Heure: " + rdv.getHeureRdv());
-        System.out.println("   Motif: " + rdv.getMotif());
+        log.info("🔵 POST /api/rendezvous");
+        log.info("   Patient ID: {}", rdv.getIdPatient());
+        log.info("   Médecin ID: {}", rdv.getIdMedecin());
 
         try {
             RendezVous saved = service.save(rdv);
-            System.out.println("✅ Rendez-vous créé avec ID: " + saved.getIdRendezVous());
+            log.info("✅ Rendez-vous créé avec ID: {}", saved.getIdRendezVous());
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
-            System.err.println("❌ Erreur création: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur création", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<RendezVous> update(@PathVariable Long id, @RequestBody RendezVous rdv) {
-        System.out.println("🔵 PUT /api/rendezvous/" + id);
-        System.out.println("   Nouvelles données:");
-        System.out.println("   - Date: " + rdv.getDateRendezVous());
-        System.out.println("   - Heure: " + rdv.getHeureRdv());
-        System.out.println("   - Motif: " + rdv.getMotif());
-        System.out.println("   - Statut: " + rdv.getStatus());
+        log.info("🔵 PUT /api/rendezvous/{}", id);
 
         try {
             RendezVous updated = service.update(id, rdv);
-            System.out.println("✅ Rendez-vous mis à jour: " + id);
+            log.info("✅ Rendez-vous mis à jour: {}", id);
             return ResponseEntity.ok(updated);
         } catch (RuntimeException e) {
-            System.err.println("❌ Rendez-vous non trouvé: " + id);
+            log.error("❌ Rendez-vous non trouvé: {}", id);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
-            System.err.println("❌ Erreur mise à jour: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur mise à jour", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    /**
-     * ENDPOINT POUR LA SUPPRESSION LOGIQUE (ANNULATION)
-     * Utilise PUT pour mettre à jour le statut du RDV à 'ANNULE'.
-     */
     @PutMapping("/{id}/status")
     public ResponseEntity<RendezVous> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        System.out.println("🔵 PUT /api/rendezvous/" + id + "/status");
-        System.out.println("   Body reçu: " + body);
+        log.info("🔵 PUT /api/rendezvous/{}/status", id);
 
         try {
             String newStatusString = body.get("status");
 
             if (newStatusString == null || newStatusString.isEmpty()) {
-                System.err.println("❌ Statut manquant dans le corps de la requête");
+                log.error("❌ Statut manquant dans le corps de la requête");
                 return ResponseEntity.badRequest().build();
             }
 
-            System.out.println("   Nouveau statut: " + newStatusString);
-
             RendezVous updatedRdv = service.updateStatus(id, newStatusString);
-
-            System.out.println("✅ Statut RDV " + id + " mis à jour à: " + newStatusString);
+            log.info("✅ Statut RDV {} mis à jour à: {}", id, newStatusString);
             return ResponseEntity.ok(updatedRdv);
 
         } catch (RuntimeException e) {
-            System.err.println("❌ Erreur RuntimeException pour RDV " + id + ": " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(null);
+            log.error("❌ Erreur RuntimeException pour RDV {}", id, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         } catch (Exception e) {
-            System.err.println("❌ Erreur serveur lors de la mise à jour du statut: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur serveur lors de la mise à jour du statut", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    /**
-     * Endpoint DELETE - Suppression physique (déconseillée en production)
-     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        System.out.println("🔵 DELETE /api/rendezvous/" + id);
+        log.info("🔵 DELETE /api/rendezvous/{}", id);
         try {
             service.delete(id);
-            System.out.println("✅ Rendez-vous supprimé: " + id);
+            log.info("✅ Rendez-vous supprimé: {}", id);
             return ResponseEntity.ok().build();
         } catch (RuntimeException e) {
-            System.err.println("❌ Rendez-vous non trouvé: " + id);
+            log.error("❌ Rendez-vous non trouvé: {}", id);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         } catch (Exception e) {
-            System.err.println("❌ Erreur suppression: " + e.getMessage());
-            e.printStackTrace();
+            log.error("❌ Erreur suppression", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }

@@ -1,8 +1,10 @@
 package com.doctors.controller;
+
 import com.doctors.dto.DoctorDTO;
 import com.doctors.dto.DoctorResponseDTO;
 import com.doctors.dto.DoctorStatisticsDTO;
 import com.doctors.service.DoctorService;
+import com.doctors.service.DoctorStatisticsService;  // ← AJOUTER CET IMPORT
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,19 +22,23 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/doctors")
 @CrossOrigin(origins = "*", maxAge = 3600)
-//@PreAuthorize("hasRole('ADMIN')")
 public class DoctorController {
     private static final Logger logger = LoggerFactory.getLogger(DoctorController.class);
 
     @Autowired
     private DoctorService doctorService;
 
-    private final DoctorStatisticsService statisticsService;
+    @Autowired  // ← AJOUTER @Autowired
+    private DoctorStatisticsService statisticsService;
 
+    // ✅ Endpoint pour les statistiques (GARDEZ CELUI-CI SEULEMENT)
     @GetMapping("/statistics")
     public ResponseEntity<DoctorStatisticsDTO> getStatistics() {
-        return ResponseEntity.ok(statisticsService.getStatistics());
+        logger.info("Fetching doctor statistics");
+        DoctorStatisticsDTO statistics = statisticsService.getStatistics();
+        return ResponseEntity.ok(statistics);
     }
+
     // ✅ Créer un nouveau médecin
     @PostMapping
     public ResponseEntity<DoctorResponseDTO> createDoctor(@Valid @RequestBody DoctorDTO doctorDTO) {
@@ -49,6 +55,8 @@ public class DoctorController {
         Page<DoctorResponseDTO> doctors = doctorService.getAllDoctors(pageable);
         return ResponseEntity.ok(doctors);
     }
+
+    // ✅ Recherche de médecins
     @GetMapping("/search")
     public ResponseEntity<Page<DoctorResponseDTO>> searchDoctors(
             @RequestParam("q") String searchTerm,
@@ -66,7 +74,7 @@ public class DoctorController {
         return ResponseEntity.ok(doctor);
     }
 
-    // ✅ Mettre à jour un médecindocker
+    // ✅ Mettre à jour un médecin
     @PutMapping("/{id}")
     public ResponseEntity<DoctorResponseDTO> updateDoctor(
             @PathVariable Long id,
@@ -92,29 +100,11 @@ public class DoctorController {
         return ResponseEntity.ok().build();
     }
 
-    // ✅ Recherche de médecins par nom, spécialité, etc.
-   /* @GetMapping("/search")
-    public ResponseEntity<Page<DoctorResponseDTO>> searchDoctors(
-            @RequestParam("q") String searchTerm,
-            @PageableDefault(size = 20, sort = "registrationDate", direction = Sort.Direction.DESC) Pageable pageable) {
-        logger.info("Searching doctors with term: {}", searchTerm);
-        Page<DoctorResponseDTO> doctors = doctorService.searchDoctors(searchTerm, pageable);
-        return ResponseEntity.ok(doctors);
-    }*/
-
+    // ✅ Médecins par spécialisation
     @GetMapping("/specialization/{specialization}")
     public ResponseEntity<List<DoctorResponseDTO>> getDoctorsBySpecialization(@PathVariable String specialization) {
         logger.info("Fetching doctors with specialization: {}", specialization);
         List<DoctorResponseDTO> doctors = doctorService.getDoctorsBySpecialization(specialization);
         return ResponseEntity.ok(doctors);
     }
-
-
-    @GetMapping("/statistics")
-    public ResponseEntity<DoctorStatisticsDTO> getDoctorStatistics() {
-        logger.info("Fetching doctor statistics");
-        DoctorStatisticsDTO statistics = doctorService.getDoctorStatistics();
-        return ResponseEntity.ok(statistics);
-    }
-
 }
